@@ -1,0 +1,12 @@
+{
+  "name": "oda-ukeplan",
+  "displayName": "Oda Ukeplan",
+  "version": "2.1.0",
+  "description": "Ukentlig matplanlegging og handlekurv på oda.no styrt av ditt eget Google-dokument og Odas offisielle MCP-server, med automatisk førstegangsoppsett og oppskrifter på mobilen.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Sett opp Oda Ukeplan for første gang",
+    "Åpne Oda Ukeplan i sidepanelet",
+    "Lag en ny ukesmeny og fyll handlekurven på Oda"
+  ]
+}
