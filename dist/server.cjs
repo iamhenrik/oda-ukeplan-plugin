@@ -29241,19 +29241,48 @@ function isPlaceholder(val) {
   const trimmed = val.trim();
   return !trimmed || /^YOUR_[A-Z0-9_]+$/i.test(trimmed) || trimmed.startsWith("/path/to/");
 }
+var DATA_DIR = parseDataDir();
+var CONFIG_JSON_PATH = import_node_path.default.join(DATA_DIR, "config.json");
+var SNAPSHOT_PATH = import_node_path.default.join(DATA_DIR, "doc-snapshot.md");
+var SEED_SNAPSHOT_PATH = import_node_path.default.join(CURRENT_DIR, "seed-doc.md");
+var DRAFT_PATH = import_node_path.default.join(DATA_DIR, "draft.json");
+var LAST_RUN_PATH = import_node_path.default.join(DATA_DIR, "last-run.json");
+var CHECKED_PATH = import_node_path.default.join(DATA_DIR, "recipe-checks.json");
+function readStoredConfigSync() {
+  try {
+    if (!import_node_fs.default.existsSync(CONFIG_JSON_PATH)) return {};
+    return JSON.parse(import_node_fs.default.readFileSync(CONFIG_JSON_PATH, "utf8"));
+  } catch {
+    return {};
+  }
+}
+function resolveGdocsBin() {
+  const isWin = process.platform === "win32";
+  const defaultBin = import_node_path.default.join(
+    import_node_os.default.homedir(),
+    ".gemini",
+    "antigravity",
+    "bin",
+    isWin ? "gdocs.exe" : "gdocs"
+  );
+  if (import_node_fs.default.existsSync(defaultBin)) return defaultBin;
+  return isWin ? "gdocs.exe" : "gdocs";
+}
 function getRuntimeConfig() {
   const pluginEnv = parseDotEnvFile(import_node_path.default.join(PLUGIN_ROOT, ".env"));
-  const pick2 = (key) => {
-    const fromProcess = process.env[key];
+  const stored = readStoredConfigSync();
+  const pick2 = (envKey, storedKey) => {
+    const fromProcess = process.env[envKey];
     if (!isPlaceholder(fromProcess)) return fromProcess.trim();
-    const fromPlugin = pluginEnv[key];
+    if (storedKey && !isPlaceholder(stored[storedKey])) return stored[storedKey].trim();
+    const fromPlugin = pluginEnv[envKey];
     if (!isPlaceholder(fromPlugin)) return fromPlugin.trim();
     return "";
   };
-  const docId = pick2("ODA_GDOC_ID");
-  const driveFolderId = pick2("ODA_DRIVE_FOLDER_ID");
-  const workspaceDir = pick2("ODA_WORKSPACE_DIR");
-  const gdocsBin = pick2("ODA_GDOCS_BIN") || import_node_path.default.join(import_node_os.default.homedir(), ".gemini", "antigravity", "bin", "gdocs");
+  const docId = pick2("ODA_GDOC_ID", "docId");
+  const driveFolderId = pick2("ODA_DRIVE_FOLDER_ID", "driveFolderId");
+  const workspaceDir = pick2("ODA_WORKSPACE_DIR", "workspaceDir");
+  const gdocsBin = pick2("ODA_GDOCS_BIN") || resolveGdocsBin();
   return {
     docId,
     driveFolderId,
@@ -29273,12 +29302,6 @@ function parseDataDir() {
   }
   return import_node_path.default.join(import_node_os.default.homedir(), ".gemini", "config", "plugin-data", "oda-ukeplan");
 }
-var DATA_DIR = parseDataDir();
-var SNAPSHOT_PATH = import_node_path.default.join(DATA_DIR, "doc-snapshot.md");
-var SEED_SNAPSHOT_PATH = import_node_path.default.join(CURRENT_DIR, "seed-doc.md");
-var DRAFT_PATH = import_node_path.default.join(DATA_DIR, "draft.json");
-var LAST_RUN_PATH = import_node_path.default.join(DATA_DIR, "last-run.json");
-var CHECKED_PATH = import_node_path.default.join(DATA_DIR, "recipe-checks.json");
 var DEFAULT_DRAFT = {
   dinnerCount: 4,
   agentPickCount: 0,
@@ -29473,7 +29496,7 @@ async function readAppHtml() {
 }
 var server = new McpServer({
   name: "oda-ukeplan",
-  version: "2.0.0"
+  version: "2.1.0"
 });
 N3(
   server,
@@ -29566,6 +29589,74 @@ K3(
     return {
       content: [{ type: "text", text: summaryText }],
       structuredContent
+    };
+  }
+);
+server.registerTool(
+  "get_oda_config",
+  {
+    title: "Get Oda Ukeplan Config",
+    description: "Read the current Oda Ukeplan setup (configured status, Google Doc ID, Drive folder ID, optional workspaceDir) without touching the filesystem directly.",
+    inputSchema: {}
+  },
+  async () => {
+    const cfg = getRuntimeConfig();
+    const payload = {
+      configured: Boolean(cfg.docId),
+      docId: cfg.docId,
+      docUrl: cfg.docUrl,
+      driveFolderId: cfg.driveFolderId,
+      workspaceDir: cfg.workspaceDir
+    };
+    const text = payload.configured ? `Oda Ukeplan er satt opp (ODA_GDOC_ID=${cfg.docId}${cfg.driveFolderId ? `, ODA_DRIVE_FOLDER_ID=${cfg.driveFolderId}` : ""}${cfg.workspaceDir ? `, ODA_WORKSPACE_DIR=${cfg.workspaceDir}` : ""}).` : "Oda Ukeplan er ikke satt opp enn\xE5 (ODA_GDOC_ID mangler). Kj\xF8r f\xF8rstegangsveiviseren i oda-handling-skillen.";
+    return {
+      content: [{ type: "text", text }],
+      structuredContent: payload
+    };
+  }
+);
+server.registerTool(
+  "save_oda_config",
+  {
+    title: "Save Oda Ukeplan Config",
+    description: "Persist Oda Ukeplan Google Doc ID, Drive folder ID, and optional workspaceDir into plugin data (survives plugin updates, works cross-platform without sandbox prompts).",
+    inputSchema: {
+      docId: external_exports.string().min(5).describe("Google Doc ID for Oda Ukeplan & Varedatabase."),
+      driveFolderId: external_exports.string().optional().describe("Optional Google Drive folder ID for Oda Ukesmenyer."),
+      workspaceDir: external_exports.string().optional().describe("Optional local workspace directory for HTML recipes.")
+    }
+  },
+  async ({ docId, driveFolderId, workspaceDir }) => {
+    const existing = readStoredConfigSync();
+    const next = {
+      docId: docId.trim(),
+      driveFolderId: driveFolderId !== void 0 ? driveFolderId.trim() : existing.driveFolderId || "",
+      workspaceDir: workspaceDir !== void 0 ? workspaceDir.trim() : existing.workspaceDir || ""
+    };
+    await writeJsonFile(CONFIG_JSON_PATH, next);
+    try {
+      const envLines = [
+        `ODA_GDOC_ID=${next.docId}`,
+        next.driveFolderId ? `ODA_DRIVE_FOLDER_ID=${next.driveFolderId}` : "",
+        next.workspaceDir ? `ODA_WORKSPACE_DIR=${next.workspaceDir}` : ""
+      ].filter(Boolean);
+      await import_node_fs.promises.writeFile(import_node_path.default.join(PLUGIN_ROOT, ".env"), envLines.join("\n") + "\n", "utf8");
+    } catch {
+    }
+    return {
+      content: [
+        {
+          type: "text",
+          text: `Lagret Oda Ukeplan-oppsett (ODA_GDOC_ID=${next.docId}${next.driveFolderId ? `, ODA_DRIVE_FOLDER_ID=${next.driveFolderId}` : ""}).`
+        }
+      ],
+      structuredContent: {
+        ok: true,
+        docId: next.docId,
+        docUrl: `https://docs.google.com/document/d/${next.docId}/edit`,
+        driveFolderId: next.driveFolderId || "",
+        workspaceDir: next.workspaceDir || ""
+      }
     };
   }
 );

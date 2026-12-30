@@ -24,6 +24,6 @@ Antigravity gjør resten automatisk:
 
 ### 3. Begynn å handle!
 Prøv å skrive:
-- *«Åpne Oda Ukeplan i sidepanelet»*
 - *«Lag en ny ukesmeny og fyll handlekurven på Oda»*
 - *«Sjekk handlekurven og ledige leveringstider»*
+- *«Åpne Oda Ukeplan i sidepanelet»* *(valgfritt visuelt sidepanel – krever Node.js; alt i chatten fungerer helt uten Node.js!)*

@@ -14,9 +14,11 @@ Denne skill-en styrer både **null-stress førstegangsoppsett** og **ukentlig ha
 
 ## 0. Førstegangsoppsett (automatisk veiviser for nye brukere)
 
-Kjør denne veiviseren automatisk dersom brukeren ber om å sette opp Oda Ukeplan, ELLER dersom `~/.gemini/config/plugins/oda-ukeplan/.env` ikke finnes, mangler `ODA_GDOC_ID`, eller inneholder `YOUR_GDOC_ID`.
+Kjør denne veiviseren automatisk dersom brukeren ber om å sette opp Oda Ukeplan, ELLER dersom brukeren ikke har et konfigurert oppsett ennå:
+- Hvis `oda-ukeplan_dashboard` er aktiv: sjekk `get_oda_config` (`configured: false`).
+- Hvis `oda-ukeplan_dashboard` **ikke** er aktiv (f.eks. fordi brukeren ikke har Node.js installert): **ingen fare — alt i chatten (Oda MCP + Google Docs + Google Drive) fungerer 100 % uten Node.js!** Sjekk i stedet med `gdrive readonly search --name-contains "Oda Ukeplan & Varedatabase"` om brukeren allerede har laget dokumentet. Hvis ingen treff finnes, kjør veiviseren under.
 
-**Viktig om tone:** Brukere kan være helt uten teknisk bakgrunn. **Ikke** snakk om `.env`, ID-er, terminal-kommandoer, JSON eller MCP-teknikaliteter — gjør alt teknisk automatisk i bakgrunnen og hold samtalen enkel, hyggelig og på norsk!
+**Viktig om tone:** Brukere kan være helt uten teknisk bakgrunn. **Ikke** snakk om `.env`, ID-er, Node.js, terminal-kommandoer, JSON eller MCP-teknikaliteter — gjør alt teknisk automatisk i bakgrunnen og hold samtalen enkel, hyggelig og på norsk!
 
 ### Steg 0.1 – Sjekk tilkoblinger stille i bakgrunnen
 1. Sjekk tilkobling for **Google Docs** (`gdocs`) og **Google Drive** (`gdrive`) via `list_plugin_accounts` (eller ved å teste `gdocs --version` og `gdrive --version`).
@@ -32,7 +34,7 @@ Spør brukeren kort og hyggelig om:
 
 ### Steg 0.3 – Opprett alt automatisk (ingen manuell klipping/liming!)
 Når brukeren svarer:
-1. Les malen `~/.gemini/config/plugins/oda-ukeplan/dist/seed-doc.md` (hvis den finnes) og lag en tilpasset Markdown-fil `/tmp/oda-varedatabase-init.md` med brukerens budsjett, kostholdsregler, merker, favorittretter og lunsjliste.
+1. Les malen `dist/seed-doc.md` i denne plugin-mappen (relativt til denne `SKILL.md`-filen: `../../dist/seed-doc.md`) og lag en tilpasset Markdown-fil `/tmp/oda-varedatabase-init.md` med brukerens budsjett, kostholdsregler, merker, favorittretter og lunsjliste.
    - Ta **bare** med `## Babyvarer`-seksjonen dersom brukeren oppga at de har baby/bleiebarn.
    - Ta **bare** med `Bakevarer:`-linjen dersom brukeren baker selv.
 2. Opprett Google-dokumentet automatisk:
@@ -45,14 +47,10 @@ Når brukeren svarer:
    gdrive mutate mkdir "Oda Ukesmenyer"
    ```
    Hent ut `<NY_FOLDER_ID>` fra svaret.
-4. Skriv `~/.gemini/config/plugins/oda-ukeplan/.env` direkte (uten å be brukeren gjøre noe):
-   ```env
-   ODA_GDOC_ID=<NY_DOC_ID>
-   ODA_DRIVE_FOLDER_ID=<NY_FOLDER_ID>
-   ```
-   *(Utelat `ODA_WORKSPACE_DIR` for vanlige brukere — oppskrifter lagres rett i Google Docs på mobilen!)*
-5. Kall `open_oda_ukeplan` på `oda-ukeplan_dashboard` (serveren leser `.env` på nytt automatisk uten omstart!).
-6. Svar brukeren med:
+4. Lagre oppsettet automatisk (kun hvis `oda-ukeplan_dashboard` er aktiv):
+   - Hvis `save_oda_config` på `oda-ukeplan_dashboard` er tilgjengelig: kall `save_oda_config({ docId: "<NY_DOC_ID>", driveFolderId: "<NY_FOLDER_ID>" })` og deretter `open_oda_ukeplan` (sidepanelet oppdaterer seg direkte uten omstart!).
+   - Hvis `oda-ukeplan_dashboard` **ikke** er tilgjengelig (f.eks. mangler Node.js): **ikke prøv å skrive `.env` med makt og ikke vis feilmelding** — dokumentet (*Oda Ukeplan & Varedatabase*) og mappen (*Oda Ukesmenyer*) finnes nå automatisk i Google Drive ved neste økt!
+5. Svar brukeren med:
    - Bekreftelse på at alt er klart 🎉
    - Klikkbar lenke til deres nye Google-dokument **Oda Ukeplan & Varedatabase** (forklar at de kan redigere retter/merker der eller bare be deg endre det i chatten)
    - Klikkbar lenke til mappen **Oda Ukesmenyer** (der alle oppskrifter havner automatisk)
@@ -62,7 +60,9 @@ Når brukeren svarer:
 
 ## 1. Les alltid kildedokumentet først (én gang)
 
-Les `ODA_GDOC_ID`, `ODA_DRIVE_FOLDER_ID` og ev. `ODA_WORKSPACE_DIR` fra `~/.gemini/config/plugins/oda-ukeplan/.env`. (Hvis `.env` eller `ODA_GDOC_ID` mangler, kjør **Steg 0** først!)
+Finn brukerens `<ODA_GDOC_ID>` og `<ODA_DRIVE_FOLDER_ID>` på enkleste tilgjengelige måte:
+1. Hvis `get_oda_config` på `oda-ukeplan_dashboard` er tilgjengelig: kall den. Hvis `configured: false`, kjør **Steg 0** først!
+2. Hvis `oda-ukeplan_dashboard` **ikke** er aktiv (f.eks. uten Node.js): søk stille i Google Drive med `gdrive readonly search --name-contains "Oda Ukeplan & Varedatabase"` og `gdrive readonly search --name-contains "Oda Ukesmenyer"`. Hvis dokumentet ikke finnes ennå, kjør **Steg 0** først!
 
 Før du gjør endringer i eller legger til varer i handlekurven på `oda.no`, **MÅ** du alltid lese brukerens Google-dokument **Oda Ukeplan & Varedatabase** (`<ODA_GDOC_ID>`):
 
@@ -129,8 +129,9 @@ Etter gjennomført ukeshandel lager du oppskriftsoversikten for rettene som fakt
 - **Lokal HTML-fil (kun hvis `ODA_WORKSPACE_DIR` er satt i `.env`):**
   - Hvis `ODA_WORKSPACE_DIR` er satt og `<ODA_WORKSPACE_DIR>/oppskrifter/_template.html` finnes: les kun den kompakte malen `_template.html` (den lenker inn delt `recipe.css` og `recipe.js` — **ikke** kopier inn inline `<style>`/`<script>` og **ikke** les eldre `YYYY-uke-WW.html`-filer). Lagre ukens fil som `<ODA_WORKSPACE_DIR>/oppskrifter/YYYY-uke-WW.html` og legg til en lenke øverst i `oppskrifter/index.html`.
   - Hvis `ODA_WORKSPACE_DIR` **ikke** er satt, hopp over lokal HTML-fil (Google-dokumentet er nok!).
-- **Oppdater Oda Ukeplan-sidepanelet (uten `docMarkdown`):**
-  - Kall `open_oda_ukeplan` på `oda-ukeplan_dashboard` (hvis tilgjengelig) med **kun** `runSummary` (`weekLabel`, `totalKr`, `budgetKr`, `dishes`, `swapsOrNotes`, `cartUrl`, `deliverySlot`, `recipeDocUrl`, og ev. `recipeHtmlPath` hvis lokal HTML ble laget) — utelat `docMarkdown` slik at serveren leser Google Docs direkte uten ekstra tokenbruk.
+- **Oppdater Oda Ukeplan-sidepanelet (kun hvis `oda-ukeplan_dashboard` er aktiv — utelat `docMarkdown`):**
+  - Hvis `open_oda_ukeplan` er tilgjengelig: kall den med **kun** `runSummary` (`weekLabel`, `totalKr`, `budgetKr`, `dishes`, `swapsOrNotes`, `cartUrl`, `deliverySlot`, `recipeDocUrl`, og ev. `recipeHtmlPath` hvis lokal HTML ble laget) — utelat `docMarkdown` slik at serveren leser Google Docs direkte uten ekstra tokenbruk.
+  - Hvis `oda-ukeplan_dashboard` **ikke** er tilgjengelig (f.eks. uten Node.js): hopp stille over dette steget uten å nevne feil.
 
 Gi deretter brukeren en kort oppsummering over:
 - Hvilke retter/kategorier det er handlet inn til
@@ -141,4 +142,4 @@ Gi deretter brukeren en kort oppsummering over:
 
 ## 6. Oppdatere preferanser eller retter
 
-Dersom brukeren ber om å legge til nye faste retter, endre budsjett eller legge til en ny merkevarepreferanse, oppdater Google-dokumentet `<ODA_GDOC_ID>` med `gdocs` (f.eks. `gdocs mutate sed` eller `gdocs mutate append`), og kall `sync_oda_doc_snapshot` uten `docMarkdown` for å oppdatere sidepanelet.
+Dersom brukeren ber om å legge til nye faste retter, endre budsjett eller legge til en ny merkevarepreferanse, oppdater Google-dokumentet `<ODA_GDOC_ID>` med `gdocs` (f.eks. `gdocs mutate sed` eller `gdocs mutate append`), og kall `sync_oda_doc_snapshot` uten `docMarkdown` dersom `oda-ukeplan_dashboard` er tilgjengelig.
