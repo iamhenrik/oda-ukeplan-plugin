@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oda Ukeplan — Kom i gang på 2 minutter</title>
+  <style>
+    :root {
+      --bg: #f6faf7;
+      --surface: #ffffff;
+      --surface-soft: #edf7f1;
+      --surface-warm: #fff8ee;
+      --text: #10241b;
+      --muted: #4b6357;
+      --subtle: #789084;
+      --emerald: #059669;
+      --emerald-bright: #10b981;
+      --emerald-dark: #047857;
+      --amber: #f59e0b;
+      --coral: #f97316;
+      --border: rgba(16, 36, 27, 0.09);
+      --shadow-sm: 0 2px 10px rgba(16, 36, 27, 0.05);
+      --shadow-md: 0 12px 32px rgba(5, 150, 105, 0.12), 0 2px 8px rgba(16, 36, 27, 0.05);
+      --shadow-cta: 0 8px 20px rgba(5, 150, 105, 0.28);
+      --radius: 22px;
+      --radius-sm: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.13), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.15), transparent 34%),
+        radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.1), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      background: linear-gradient(145deg, #ffffff 0%, #effaf4 65%, #fff9ef 100%);
+      border: 1px solid rgba(5, 150, 105, 0.18);
+      border-radius: 28px;
+      padding: 36px 28px 32px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .floating-food {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .food-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      box-shadow: var(--shadow-sm);
+      animation: bob 4.5s ease-in-out infinite;
+    }
+
+    .food-pill:nth-child(2) { animation-delay: 0.6s; }
+    .food-pill:nth-child(3) { animation-delay: 1.2s; }
+    .food-pill:nth-child(4) { animation-delay: 1.8s; }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 5vw, 40px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 850;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(120deg, var(--emerald-dark), var(--emerald-bright));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      margin: 0 auto 20px;
+      max-width: 560px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    .hero-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mini-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 650;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(5, 150, 105, 0.1);
+      color: var(--emerald-dark);
+    }
+
+    .mini-tag.warm {
+      background: rgba(249, 115, 22, 0.11);
+      color: #c2410c;
+    }
+
+    /* Section spacing */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 12px;
+    }
+
+    .step-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--emerald-bright), var(--emerald));
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 5px 14px rgba(5, 150, 105, 0.25);
+    }
+
+    .step-num.warm {
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      box-shadow: 0 5px 14px rgba(249, 115, 22, 0.25);
+    }
+
+    .step-num.sky {
+      background: linear-gradient(135deg, #14b8a6, #0284c7);
+      box-shadow: 0 5px 14px rgba(2, 132, 199, 0.24);
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .step-sub {
+      margin: 2px 0 0;
+      font-size: 13.5px;
+      color: var(--subtle);
+    }
+
+    .card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    /* Copy prompt box */
+    .prompt-box {
+      position: relative;
+      background: linear-gradient(135deg, #0f291e, #123728);
+      color: #ecfdf5;
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 24px rgba(15, 41, 30, 0.18);
+    }
+
+    .prompt-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+
+    .prompt-text {
+      font-size: 15px;
+      line-height: 1.5;
+      font-weight: 500;
+      color: #ffffff;
+      user-select: all;
+      word-break: break-word;
+    }
+
+    .copy-btn {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--emerald-bright), var(--emerald));
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 750;
+      cursor: pointer;
+      box-shadow: var(--shadow-cta);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .copy-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .copy-btn:active { transform: scale(0.97); }
+    .copy-btn.copied {
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.3);
+    }
+
+    /* Chat preview */
+    .chat-demo {
+      background: var(--surface-soft);
+      border: 1px solid rgba(5, 150, 105, 0.14);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bubble {
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .bubble.bot {
+      align-self: flex-start;
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
+    }
+
+    .bubble.you {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+      color: #ffffff;
+      border-bottom-right-radius: 5px;
+    }
+
+    .bubble strong { font-weight: 750; }
+
+    /* Prompt idea grid */
+    .idea-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .idea-btn {
+      text-align: left;
+      background: #f9fcfa;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .idea-btn:hover {
+      background: var(--surface-soft);
+      border-color: rgba(5, 150, 105, 0.35);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .idea-btn.copied {
+      background: #fff7ed;
+      border-color: #fb923c;
+    }
+
+    .idea-emoji {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .idea-quote {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .idea-hint {
+      font-size: 11.5px;
+      color: var(--subtle);
+    }
+
+    /* Safety strip */
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .trust-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .trust-card.warm {
+      background: var(--surface-warm);
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+
+    .trust-icon {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .trust-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+
+    .trust-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* FAQ */
+    .faq {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .faq-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 4px 0 4px 4px;
+      letter-spacing: -0.02em;
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14.5px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      content: "+";
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--emerald);
+      transition: transform 0.2s ease;
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    details p {
+      margin: 10px 0 2px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 13px;
+      color: var(--subtle);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #10241b;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 650;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .hero { padding: 28px 18px 24px; }
+      .card { padding: 18px; }
+      .bubble { max-width: 95%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="floating-food" aria-hidden="true">
+        <span class="food-pill">🥑 Mindre matsvinn</span>
+        <span class="food-pill">🛒 Fyller Oda-kurven</span>
+        <span class="food-pill">📱 Oppskrifter på mobilen</span>
+        <span class="food-pill">💸 Holder budsjettet</span>
+      </div>
+      <h1>Din egen <span>Oda-assistent</span> på 2 minutter</h1>
+      <p>
+        Slipp å bruke søndagskvelden på å finne middager og klikke inn 40 varer.
+        Oda Ukeplan foreslår middager, gjenbruker ingredienser, velger dine favorittmerker
+        og fyller handlekurven din på <strong>oda.no</strong> – mens du selv godkjenner og betaler.
+      </p>
+      <div class="hero-badges">
+        <span class="mini-tag">⚡ Null teknisk oppsett</span>
+        <span class="mini-tag">🛡️ Betaler aldri automatisk</span>
+        <span class="mini-tag warm">🎉 Ferdig på 3 korte steg</span>
+      </div>
+    </header>
+
+    <main class="steps">
+      <!-- STEG 1 -->
+      <section class="card">
+        <div class="step-head">
+          <div class="step-num">1</div>
+          <div>
+            <h2 class="step-title">Lim inn én melding i Antigravity</h2>
+            <p class="step-sub">Ingen nedlasting, ingen zip-filer, ingen kode</p>
+          </div>
+        </div>
+        <p>
+          Åpne <strong>Antigravity</strong>, trykk på knappen under for å kopiere meldingen, og lim den rett inn i chatten:
+        </p>
+
+        <div class="prompt-box">
+          <span class="prompt-label">Kopier og lim inn i Antigravity</span>
+          <div class="prompt-text" id="install-prompt">Installer Oda Ukeplan-pluginen fra https://github.com/iamhenrik/oda-ukeplan-plugin (via agy plugin install https://github.com/iamhenrik/oda-ukeplan-plugin) og hjelp meg å sette den opp for første gang.</div>
+          <button class="copy-btn" id="copy-install-btn" type="button">
+            <span>📋</span>
+            <span>Kopier melding</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STEG 2 -->
+      <section class="card">
+        <div class="step-head">
+          <div class="step-num warm">2</div>
+          <div>
+            <h2 class="step-title">Svar på 3 enkle spørsmål i chatten</h2>
+            <p class="step-sub">Antigravity ordner Google Docs, mappe og innlogging for deg</p>
+          </div>
+        </div>
+        <p>
+          Hvis du ikke er logget inn på Google Docs, Google Drive eller Oda ennå, får du bare vanlige <strong>«Logg inn»</strong>-knapper. Deretter svarer du på 3 kjappe spørsmål – så er alt klart:
+        </p>
+
+        <div class="chat-demo" aria-label="Eksempel på oppsett-samtale">
+          <div class="bubble bot">
+            👋 Hei! For å lage din personlige handleliste trenger jeg bare 3 kjappe ting:<br />
+            1. Hvor mange er dere, og er det noen allergier eller barn?<br />
+            2. Hva er maks ukesbudsjett på Oda?<br />
+            3. Noen favorittmiddager eller bestemte merker? <em>(eller si «bruk standardlisten»)</em>
+          </div>
+          <div class="bubble you">
+            Vi er 2 voksne, ingen allergier! Maks 2 000 kr i uka. Bruk standardlisten, men vi må alltid ha Norvegia gulost og Kikkoman soyasaus 🧀
+          </div>
+          <div class="bubble bot">
+            🎉 <strong>Ferdig!</strong> Jeg har laget ditt eget Google-dokument <em>Oda Ukeplan &amp; Varedatabase</em> og mappen <em>Oda Ukesmenyer</em> til mobilen din. Skal vi planlegge første ukeshandel nå?
+          </div>
+        </div>
+      </section>
+
+      <!-- STEG 3 -->
+      <section class="card">
+        <div class="step-head">
+          <div class="step-num sky">3</div>
+          <div>
+            <h2 class="step-title">Handle på 2 minutter hver uke</h2>
+            <p class="step-sub">Trykk på et forslag under for å kopiere det</p>
+          </div>
+        </div>
+        <p>
+          Når du er klar for ukeshandel, bare skriv hva du har lyst på – eller la assistenten overraske deg! Til slutt får du en <strong>ferdig lenke til handlekurven på Oda</strong> og et ryddig <strong>oppskriftsdokument på mobilen</strong>.
+        </p>
+
+        <div class="idea-grid">
+          <button class="idea-btn" type="button" data-copy="Lag en ny ukesmeny for denne uka og fyll handlekurven på Oda.">
+            <span class="idea-emoji">🛒</span>
+            <span class="idea-quote">«Lag en ny ukesmeny og fyll handlekurven på Oda»</span>
+            <span class="idea-hint">Trykk for å kopiere</span>
+          </button>
+
+          <button class="idea-btn" type="button" data-copy="Overrask meg med 4 nye og raske middager under 1 800 kr, og legg alt i handlekurven på Oda.">
+            <span class="idea-emoji">🎲</span>
+            <span class="idea-quote">«Overrask meg med 4 nye middager under 1 800 kr»</span>
+            <span class="idea-hint">Trykk for å kopiere</span>
+          </button>
+
+          <button class="idea-btn" type="button" data-copy="Sjekk hva som ligger i handlekurven min på Oda nå, og vis de billigste leveringstidene.">
+            <span class="idea-emoji">🚚</span>
+            <span class="idea-quote">«Sjekk handlekurven og billigste leveringstid»</span>
+            <span class="idea-hint">Trykk for å kopiere</span>
+          </button>
+
+          <button class="idea-btn" type="button" data-copy="Legg til Butter Chicken i favorittlisten min i Oda Ukeplan, og sett Norvegia 1 kg som fast gulost.">
+            <span class="idea-emoji">⭐</span>
+            <span class="idea-quote">«Legg til en ny favorittrett eller et fast merke»</span>
+            <span class="idea-hint">Trykk for å kopiere</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- TRYGGHET -->
+    <section class="trust-grid" aria-label="Trygghet og fordeler">
+      <div class="trust-card warm">
+        <div class="trust-icon">🛡️</div>
+        <h3 class="trust-title">Aldri automatisk kjøp</h3>
+        <p class="trust-desc">Assistenten legger kun varer i handlekurven. Du åpner lenken til oda.no, sjekker over og betaler alltid selv.</p>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon">🔒</div>
+        <h3 class="trust-title">100 % privat</h3>
+        <p class="trust-desc">Alt lagres i ditt eget Google-dokument og din egen Oda-konto. Ingen andre kan se handlelisten eller kvitteringene dine.</p>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon">📱</div>
+        <h3 class="trust-title">Oppskrifter på kjøkkenet</h3>
+        <p class="trust-desc">Hver ukeshandel lager automatisk et pent Google-dokument i <em>Oda Ukesmenyer</em> – sortert etter hva du bør spise først.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq">
+      <h2 class="faq-title">Lurer du på noe?</h2>
+
+      <details>
+        <summary>Hvorfor ber den meg logge inn på Google og Oda?</summary>
+        <p>For å lage ditt eget handleliste-dokument i Google Docs, lagre oppskriftene dine i Google Drive og legge varer rett i din egen Oda-handlekurv. Du logger inn på helt vanlig måte via Google og Oda – passordet ditt deles aldri med noen.</p>
+      </details>
+
+      <details>
+        <summary>Kan jeg dele ukeplanen med samboer eller partner?</summary>
+        <p>Ja! Siden hele databasen er et vanlig Google-dokument (<em>Oda Ukeplan &amp; Varedatabase</em>), kan du bare trykke <strong>Del</strong> i Google Docs og invitere samboeren din – og det samme for mappen <em>Oda Ukesmenyer</em>.</p>
+      </details>
+
+      <details>
+        <summary>Hva om jeg vil endre budsjett, middager eller merker senere?</summary>
+        <p>Enten redigerer du Google-dokumentet selv på mobilen/PC-en, eller så skriver du bare i chatten, f.eks. <em>«Øk ukesbudsjettet til 2 200 kr og legg til kaffe fra Evergood»</em> – så oppdateres det automatisk.</p>
+      </details>
+
+      <details>
+        <summary>Må jeg installere noe ekstra på PC-en eller Mac-en?</summary>
+        <p>Nei! Hele ukeshandlingen, Oda-kurven og oppskriftene i Google Docs fungerer rett i chatten i Antigravity uten noe ekstra. (Hvis du allerede har Node.js installert får du i tillegg et klikkbart sidepanel på høyre side.)</p>
+      </details>
+    </section>
+
+    <footer class="footer">
+      Laget for å gjøre ukeshandlingen litt koseligere 🥕 God middag!
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      }
+    }
+
+    const installBtn = document.getElementById('copy-install-btn');
+    const installPrompt = document.getElementById('install-prompt').textContent.trim();
+
+    installBtn.addEventListener('click', async () => {
+      await copyText(installPrompt);
+      installBtn.classList.add('copied');
+      installBtn.innerHTML = '<span>✓</span><span>Kopiert! Lim inn i Antigravity</span>';
+      showToast('Kopiert! Åpne Antigravity og trykk Lim inn ✨');
+      setTimeout(() => {
+        installBtn.classList.remove('copied');
+        installBtn.innerHTML = '<span>📋</span><span>Kopier melding</span>';
+      }, 3000);
+    });
+
+    document.querySelectorAll('.idea-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.copy;
+        if (!text) return;
+        await copyText(text);
+        btn.classList.add('copied');
+        const hint = btn.querySelector('.idea-hint');
+        if (hint) hint.textContent = '✓ Kopiert!';
+        showToast('Kopiert til utklippstavlen 🛒');
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          if (hint) hint.textContent = 'Trykk for å kopiere';
+        }, 2200);
+      });
+    });
+  </script>
+</body>
+</html>

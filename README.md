@@ -1,29 +1,44 @@
-# Oda Ukeplan (Antigravity Plugin)
+# 🛒 Oda Ukeplan — Din egen matassistent på 2 minutter
 
-Ukentlig matplanlegging og handlekurv på **oda.no** – med ditt eget Google-dokument som huskeliste, Odas offisielle MCP-server og ferdige oppskrifter rett i Google Docs på mobilen.
+Slipp søndagsstresset med å finne på middager og klikke inn 40 varer!
+**Oda Ukeplan** foreslår varierte middager, gjenbruker ingredienser for mindre matsvinn, velger billigste alternativ + dine faste favorittmerker, fyller handlekurven din på **oda.no**, og legger ukens oppskrifter rett i **Google Docs på mobilen** 📱
 
-> **Trygt å bruke:** Pluginen legger kun varer i handlekurven din på Oda – den gjennomfører **aldri** kjøp eller betaling automatisk.
+> 🛡️ **100 % trygt:** Assistenten legger *kun* varer i handlekurven – den gjennomfører **aldri** bestilling eller betaling uten at du selv klikker betal på oda.no.
 
-## Enkelt oppsett (1 melding i Antigravity!)
+---
 
-Du trenger ikke laste ned filer, finne ID-er eller redigere oppsett selv.
+## ✨ Kom i gang i 3 superenkle steg
 
-### 1. Installer pluginen
-Lim inn dette i Antigravity (eller kjør kommandoen under):
+### 1️⃣ Lim inn én melding i Antigravity
+Åpne **Antigravity** og lim inn denne meldingen rett i chatten *(du trenger ikke laste ned noe eller åpne noen filer)*:
 
-> *«Installer Oda Ukeplan-pluginen fra denne GitHub-lenken og hjelp meg å sette den opp for første gang.»*
+```text
+Installer Oda Ukeplan-pluginen fra https://github.com/iamhenrik/oda-ukeplan-plugin (via agy plugin install https://github.com/iamhenrik/oda-ukeplan-plugin) og hjelp meg å sette den opp for første gang.
+```
 
-*(Fra terminal: `agy plugin install <GITHUB_REPO_URL>`)*
+### 2️⃣ Svar på 3 korte spørsmål 💬
+Hvis du ikke er logget inn på Google Docs, Google Drive eller Oda ennå, får du bare en vanlig **Logg inn**-knapp. Deretter spør assistenten deg kort om:
+1. 👨‍👩‍👧 **Husstand & kosthold** *(antall personer, allergier, barn)*
+2. 💸 **Ukesbudsjett** *(f.eks. 2 000 kr)*
+3. ⭐ **Favorittretter & merker** *(eller si bare «bruk standardlisten»!)*
 
-### 2. Svar på 3 enkle spørsmål i chatten
-Antigravity gjør resten automatisk:
-- Sjekker at **Google Docs** og **Google Drive** er koblet til (med 1-klikks innlogging)
-- Lager ditt eget Google-dokument (**Oda Ukeplan & Varedatabase**) med ditt budsjett, kosthold og favoritter
-- Lager mappen **Oda Ukesmenyer** i Google Drive så ukens oppskrifter alltid er samlet på mobilen
-- Åpner **Oda Ukeplan** i sidepanelet – klar til ukeshandel!
+Så lager den **automatisk**:
+- 📄 Ditt eget Google-dokument (**Oda Ukeplan & Varedatabase**) som du også kan dele med samboer/partner
+- 📁 Mappen **Oda Ukesmenyer** i Google Drive, så du alltid har ukens oppskrifter på kjøkkenet
 
-### 3. Begynn å handle!
-Prøv å skrive:
-- *«Lag en ny ukesmeny og fyll handlekurven på Oda»*
-- *«Sjekk handlekurven og ledige leveringstider»*
-- *«Åpne Oda Ukeplan i sidepanelet»* *(valgfritt visuelt sidepanel – krever Node.js; alt i chatten fungerer helt uten Node.js!)*
+### 3️⃣ Handle på 2 minutter hver uke 🎉
+Prøv å skrive noe sånt i chatten:
+
+| Du skriver … | Det som skjer … |
+| :--- | :--- |
+| 🛒 *«Lag en ny ukesmeny og fyll handlekurven på Oda»* | Foreslår middager, slår sammen råvarer, fyller kurven og lager oppskrifts-doc |
+| 🎲 *«Overrask meg med 4 nye middager under 1 800 kr»* | Finner på helt nye retter som deler ingredienser innenfor budsjett |
+| 🚚 *«Sjekk handlekurven og billigste leveringstid»* | Viser totalsum og ledige leveringstider uten å booke noe |
+| ⭐ *«Legg til Butter Chicken i favorittlisten min»* | Oppdaterer ditt Google-dokument automatisk |
+| 📋 *«Åpne Oda Ukeplan i sidepanelet»* | Åpner det visuelle planleggingspanelet *(valgfritt – krever Node.js; alt i chatten fungerer helt uten!)* |
+
+---
+
+### 💡 Tips for kjøkkenet
+- **Del med samboer:** Trykk **Del** på Google-dokumentet *Oda Ukeplan & Varedatabase* og mappen *Oda Ukesmenyer* så begge kan se oppskrifter og legge til favoritter.
+- **Visuell guide:** Se også den interaktive guiden i [`docs/index.html`](docs/index.html) (med ett-klikks kopieringsknapper!).
